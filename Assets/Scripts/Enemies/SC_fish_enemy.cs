@@ -474,12 +474,30 @@ public class SC_fish_enemy : MonoBehaviour
 
     private void CheckIfUnderTarget()
     {
+        // Vérifie que le Starbit existe toujours.
         if (!IsStarbitValid(targetStarbit))
         {
             ReleaseTargetStarbit();
             return;
         }
 
+        if (!IsStarbitValid(targetStarbit))
+        {
+            // Libère le Starbit réservé.
+            ReleaseTargetStarbit();
+
+            // Annule l'arrêt et la préparation du saut.
+            state = State.Swimming;
+
+            // Relance immédiatement la recherche.
+            searchTimer = 0f;
+            hasChosenStarbit = false;
+
+            // Reprend l'animation de nage.
+            TriggerAnimation("swim");
+
+            return;
+        }
         float targetX = targetStarbit.transform.position.x;
         float currentX = transform.position.x;
 
@@ -487,6 +505,13 @@ public class SC_fish_enemy : MonoBehaviour
 
         if (Mathf.Abs(distanceX) <= horizontalTolerance)
         {
+            // Nouvelle vérification juste avant l'arrêt.
+            if (!IsStarbitValid(targetStarbit))
+            {
+                ReleaseTargetStarbit();
+                return;
+            }
+
             jumpX = currentX;
 
             transform.position = new Vector2(
@@ -500,6 +525,12 @@ public class SC_fish_enemy : MonoBehaviour
 
     private void StartWaitingBeforeJump()
     {
+
+        if (!IsStarbitValid(targetStarbit))
+        {
+            ReleaseTargetStarbit();
+            return;
+        }
         if (anim_aim != null)
         {
             if (anim_aim.enabled)
@@ -521,7 +552,6 @@ public class SC_fish_enemy : MonoBehaviour
         else
         {
             ReleaseTargetStarbit();
-            shouldChaseChuchuAfterJump = true;
         }
 
         jumpX = lastStarbitPosition.x;
@@ -546,8 +576,7 @@ public class SC_fish_enemy : MonoBehaviour
 
         if (IsStarbitValid(targetStarbit))
             lastStarbitPosition = targetStarbit.transform.position;
-        else
-            shouldChaseChuchuAfterJump = true;
+
 
         jumpX = lastStarbitPosition.x;
         jumpTargetHeight = lastStarbitPosition.y;

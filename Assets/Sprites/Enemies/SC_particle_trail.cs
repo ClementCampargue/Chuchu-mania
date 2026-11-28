@@ -89,9 +89,7 @@ public class SC_particle_trail : MonoBehaviour
 
         ghostRenderer.sortingLayerID =
             playerSprite.sortingLayerID;
-
-        ghostRenderer.sortingOrder =
-            playerSprite.sortingOrder - 1;
+        ghostRenderer.sortingOrder = 1 ;
 
         // Material
         ghostRenderer.sharedMaterial =

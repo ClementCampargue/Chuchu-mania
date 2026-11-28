@@ -8814,6 +8814,10 @@ PrefabInstance:
       propertyPath: phases.Array.size
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5699712924724418744, guid: fc0a4bc2aae082741b1aa749cf6a68ed, type: 3}
+      propertyPath: 'phases.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1468277224}
     - target: {fileID: 5997774080432361552, guid: fc0a4bc2aae082741b1aa749cf6a68ed, type: 3}
       propertyPath: m_Name
       value: LEVEL MASTER
@@ -9012,6 +9016,11 @@ Transform:
   - {fileID: 365972637}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1468277224 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 624217261127835087, guid: fc0a4bc2aae082741b1aa749cf6a68ed, type: 3}
+  m_PrefabInstance: {fileID: 1415538382}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1477912538
 GameObject:
   m_ObjectHideFlags: 0

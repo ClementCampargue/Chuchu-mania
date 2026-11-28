@@ -1,9 +1,10 @@
 
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
-using System.Collections.Generic;
+using UnityEngine.SceneManagement;
 
 public class SC_player : MonoBehaviour
 {
@@ -1412,16 +1413,22 @@ if (vertical > 0f && nextY >= echelle.TopY +0.2f)
         anim.ResetTrigger("Punch");
         anim.SetBool("Eat", false);
         isInvincible = true;
-        isFrozen = true;
+        if (SceneManager.GetActiveScene().name != "TUTO")
+        {
+            isFrozen = true;
+            rb.bodyType = RigidbodyType2D.Kinematic;
+        }
         rb.linearVelocity = Vector2.zero;
-        rb.bodyType = RigidbodyType2D.Kinematic;
 
 
         anim.SetTrigger(transformAnimTrigger);
 
         float originalTimeScale = Time.timeScale;
         Time.timeScale = 0f;
-        SC_time_manager.instance.Pause();
+        if(SceneManager.GetActiveScene().name != "TUTO")
+        {
+            SC_time_manager.instance.Pause();
+        }
 
         normal.SetActive(false);
         transformed.SetActive(true);
@@ -1758,8 +1765,10 @@ if (vertical > 0f && nextY >= echelle.TopY +0.2f)
 
         knockbackVelocity = Vector2.zero;
         externalVelocity = Vector2.zero;
-
-        SC_time_manager.instance.Pause();
+        if(SceneManager.GetActiveScene().name != "TUTO")
+        {
+            SC_time_manager.instance.Pause();
+        }
     }
 
     // =========================================================

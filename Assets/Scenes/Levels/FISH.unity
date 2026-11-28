@@ -2935,7 +2935,7 @@ MonoBehaviour:
   playerMaxWaveForce: 1.5
   playerWaveCooldown: 0.08
   playerImpactRadius: 2
-  debugInput: 1
+  debugInput: 0
   debugSplashForce: 1
   debugBigWaveForce: 2.5
   debugLeftClick: 1

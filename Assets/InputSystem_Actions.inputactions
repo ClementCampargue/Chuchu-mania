@@ -478,6 +478,17 @@
                 },
                 {
                     "name": "",
+                    "id": "d1566aca-9f4f-4a99-906d-b36541c51aaa",
+                    "path": "<Keyboard>/t",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "R_bump",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "8d54cd28-debe-488a-86e6-dce42b4c34c4",
                     "path": "<Gamepad>/rightShoulder",
                     "interactions": "",
@@ -495,6 +506,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "L_trigger",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "992bc241-5e7b-48e2-bd17-bfa6c579a996",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "L_bump",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

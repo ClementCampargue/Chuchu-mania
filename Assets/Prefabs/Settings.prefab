@@ -2820,6 +2820,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   trs: {fileID: 3699139322235517729}
   spriteRenderer: {fileID: 0}
+  spriteRendererList: []
   flashMaterial: {fileID: 0}
   rumble: 0
   rumbleLow: 0
@@ -4167,7 +4168,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1385789491297111924, guid: ba9c838bd4da52540ac468259ab07190, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3466942875796144214, guid: ba9c838bd4da52540ac468259ab07190, type: 3}
       propertyPath: inputAction
@@ -4175,7 +4176,7 @@ PrefabInstance:
       objectReference: {fileID: -4474765853807807423, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
     - target: {fileID: 4764661141511613927, guid: ba9c838bd4da52540ac468259ab07190, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5711959724483633440, guid: ba9c838bd4da52540ac468259ab07190, type: 3}
       propertyPath: m_Pivot.x
@@ -4263,7 +4264,7 @@ PrefabInstance:
       objectReference: {fileID: -4474765853807807423, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
     - target: {fileID: 7199558512027172066, guid: ba9c838bd4da52540ac468259ab07190, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5469,7 +5470,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1385789491297111924, guid: ba9c838bd4da52540ac468259ab07190, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3466942875796144214, guid: ba9c838bd4da52540ac468259ab07190, type: 3}
       propertyPath: inputAction
@@ -5477,7 +5478,7 @@ PrefabInstance:
       objectReference: {fileID: 609496122343822130, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
     - target: {fileID: 4764661141511613927, guid: ba9c838bd4da52540ac468259ab07190, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5711959724483633440, guid: ba9c838bd4da52540ac468259ab07190, type: 3}
       propertyPath: m_Pivot.x
@@ -5565,7 +5566,7 @@ PrefabInstance:
       objectReference: {fileID: 609496122343822130, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
     - target: {fileID: 7199558512027172066, guid: ba9c838bd4da52540ac468259ab07190, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
