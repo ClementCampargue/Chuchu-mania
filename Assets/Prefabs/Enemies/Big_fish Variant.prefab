@@ -170,6 +170,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: be8e542ceb83f43409bef6dd4bbd1a46, type: 3}
+    - target: {fileID: 666392474969082402, guid: 21b16fed6f152f94ca75d3f4e11ab55e, type: 3}
+      propertyPath: m_SortingOrder
+      value: 15
+      objectReference: {fileID: 0}
     - target: {fileID: 1491303567603843497, guid: 21b16fed6f152f94ca75d3f4e11ab55e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 4.31

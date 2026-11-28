@@ -1063,7 +1063,7 @@ MonoBehaviour:
   fallDuration: 0.5
   postJumpDelay: 0.5
   eatDistance: 0.35
-  chuchuJumpsBeforeStop: 1
+  chuchuJumpsBeforeStop: 3
   chaseSpeed: 3
   chuchuCatchDistance: 0.5
   chuchuJumpSpeed: 5

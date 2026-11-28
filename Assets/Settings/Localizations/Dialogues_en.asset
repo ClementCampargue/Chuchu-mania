@@ -39,7 +39,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13540277396193286
-    m_Localized: "You really have to ,<p=2> Cuicui\u2026"
+    m_Localized: "You really have to calm down about Stellaman,<p=2> Cuicui\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 13540277396193288
@@ -309,7 +309,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 13540277404581902
-    m_Localized: You stink!
+    m_Localized: You're so lame!
     m_Metadata:
       m_Items: []
   - m_Id: 13540277404581903
@@ -385,6 +385,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13540277404581930
     m_Localized: You're a lost cause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13540277404581892
+    m_Localized: Um...<p=2> Okey dokey...<p=5> I'm gonna go alright...
     m_Metadata:
       m_Items: []
   references:

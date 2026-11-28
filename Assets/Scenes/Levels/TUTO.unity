@@ -353,6 +353,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 0
   ejection_power: {x: 15, y: 3}
+  destroy_on_damage: 0
 --- !u!61 &225596922
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -8809,6 +8810,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: -2.1
       objectReference: {fileID: 0}
+    - target: {fileID: 5699712924724418744, guid: fc0a4bc2aae082741b1aa749cf6a68ed, type: 3}
+      propertyPath: phases.Array.size
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5997774080432361552, guid: fc0a4bc2aae082741b1aa749cf6a68ed, type: 3}
       propertyPath: m_Name
       value: LEVEL MASTER
@@ -15318,6 +15323,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   trs: {fileID: 0}
   spriteRenderer: {fileID: 284874357890446038}
+  spriteRendererList: []
   flashMaterial: {fileID: 2100000, guid: 778865bbd08486043a01aeb31184e581, type: 2}
   rumble: 1
   rumbleLow: 0.1
@@ -15783,6 +15789,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 0
   ejection_power: {x: 1.5, y: 1.5}
+  destroy_on_damage: 0
 --- !u!1 &8618586042509494096
 GameObject:
   m_ObjectHideFlags: 0
@@ -15909,6 +15916,7 @@ MonoBehaviour:
   isStunned: 0
   die_burn: 0
   script: {fileID: 0}
+  scripts: []
 --- !u!95 &8767067751473918905
 Animator:
   serializedVersion: 7

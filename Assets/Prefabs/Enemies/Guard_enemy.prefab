@@ -531,6 +531,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf3cdf50624d3b244b2b6de3d4e664c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hasclone: 0
   warp: {fileID: 1601778833296915909}
   guardCollisionRadius: 0.65
   collisionVerticalTolerance: 0.8
@@ -628,8 +629,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   floorDetectionDelay: 1.71
   floorConfirmationTolerance: 0.01
-  moveSpeed: 3
-  moveSpeedLadder: 2
+  moveSpeed: 4
+  moveSpeedLadder: 2.2
   reachDistance: 0.08
   directionLockDuration: 1
   directionChangeThreshold: 1.5

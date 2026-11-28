@@ -100,12 +100,12 @@ TextureImporter:
       name: Ballon3_0
       rect:
         serializedVersion: 2
-        x: 5
+        x: 0
         y: 0
         width: 40
         height: 40
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -122,12 +122,12 @@ TextureImporter:
       name: Ballon3_1
       rect:
         serializedVersion: 2
-        x: 50
+        x: 45
         y: 8
         width: 50
         height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
