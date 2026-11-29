@@ -271,7 +271,7 @@ public class SC_Button : MonoBehaviour
     private bool IsUsingController()
     {
         return SC_controller_manager.instance != null &&
-               SC_controller_manager.instance.using_controller;
+               SC_controller_manager.instance.using_keyboard_controller;
     }
 
     public void Select()
