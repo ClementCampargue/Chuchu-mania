@@ -103,6 +103,9 @@ public class SC_icecream_eat_system : MonoBehaviour
 
     private void Update()
     {
+        eat_input.action.Enable();
+
+
         if (player == null)
             return;
 

@@ -243,4 +243,9 @@ public class SC_shape_movement : MonoBehaviour
             prev = world;
         }
     }
+    private void OnDestroy()
+    {
+        SC_player.instance.transform.parent = SC_game_master.instance.transform;
+
+    }
 }

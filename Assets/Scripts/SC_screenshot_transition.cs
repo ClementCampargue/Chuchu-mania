@@ -48,6 +48,7 @@ public class SC_screenshot_transition : MonoBehaviour
         {
             anim.enabled = true;
         }
+        SC_player.instance.transform.parent = SC_game_master.instance.transform;
         SceneManager.LoadScene(scene);
     }
 

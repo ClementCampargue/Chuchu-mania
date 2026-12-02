@@ -84,6 +84,7 @@ public class SC_Tuto_master : MonoBehaviour
     void delay_eat_failed()
     {
         npc_eat_creams_failed.StartTalking();
+        eat.isEating = false;
     }
 
     public void spawn_creams()

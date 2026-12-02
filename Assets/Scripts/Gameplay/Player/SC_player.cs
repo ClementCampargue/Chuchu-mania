@@ -1418,6 +1418,10 @@ if (vertical > 0f && nextY >= echelle.TopY +0.2f)
             isFrozen = true;
             rb.bodyType = RigidbodyType2D.Kinematic;
         }
+        else
+        {
+            SC_music_manager.instance.update_music(eat_system.music);
+        }
         rb.linearVelocity = Vector2.zero;
 
 
