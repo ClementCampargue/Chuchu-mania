@@ -42431,7 +42431,7 @@ MonoBehaviour:
   bounceDuration: 0.45
   bounceDeceleration: 11.9
   bounceCooldown: 0.15
-  balloonDuration: 6
+  balloonDuration: 5
   groundLayer:
     serializedVersion: 2
     m_Bits: 8

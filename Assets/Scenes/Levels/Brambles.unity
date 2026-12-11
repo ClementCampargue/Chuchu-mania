@@ -419,7 +419,7 @@ MonoBehaviour:
   randomDelay: 0
   columnDelay: 1.5
   randomColumnDelay: 0
-  proba_spe_1: 52.1
+  proba_spe_1: 21.1
   proba_spe_2: 52.1
 --- !u!1 &573276840
 GameObject:

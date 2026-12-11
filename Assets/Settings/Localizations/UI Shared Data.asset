@@ -251,6 +251,10 @@ MonoBehaviour:
     m_Key: Wish description
     m_Metadata:
       m_Items: []
+  - m_Id: 64133598426185728
+    m_Key: Mouse
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

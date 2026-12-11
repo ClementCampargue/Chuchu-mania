@@ -1768,6 +1768,10 @@ PrefabInstance:
       propertyPath: minSpawnInterval
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 754118766153705996, guid: 5084ec099d987ab459f8b0a8bd031168, type: 3}
+      propertyPath: prefabs.Array.size
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 1224448840006954510, guid: 5084ec099d987ab459f8b0a8bd031168, type: 3}
       propertyPath: m_LocalPosition.x
       value: -7.0585203
@@ -1893,6 +1897,10 @@ PrefabInstance:
     - target: {fileID: 754118766153705996, guid: 5084ec099d987ab459f8b0a8bd031168, type: 3}
       propertyPath: minSpawnInterval
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 754118766153705996, guid: 5084ec099d987ab459f8b0a8bd031168, type: 3}
+      propertyPath: prefabs.Array.size
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 1224448840006954510, guid: 5084ec099d987ab459f8b0a8bd031168, type: 3}
       propertyPath: m_LocalPosition.x

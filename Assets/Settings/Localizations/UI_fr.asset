@@ -256,6 +256,10 @@ MonoBehaviour:
     m_Localized: OBJET OBTENU!
     m_Metadata:
       m_Items: []
+  - m_Id: 64133598426185728
+    m_Localized: Au clavier, cliquez sur vos stickers avec votre souris!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
