@@ -1313,6 +1313,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fps: {fileID: 7784068968412804324}
+  cream: {fileID: 8614146724696054357, guid: 2498ce080b421084588b6bbd29a2f2b5, type: 3}
 --- !u!1 &3871319381824409673
 GameObject:
   m_ObjectHideFlags: 0
@@ -3074,6 +3075,10 @@ PrefabInstance:
       propertyPath: mat2
       value: 
       objectReference: {fileID: 2100000, guid: 78341a873f89e5e478d47d2d84625195, type: 2}
+    - target: {fileID: 695785375602268222, guid: fa3eb1bbe600f3b41bc330bc8b410b0a, type: 3}
+      propertyPath: maxcreams
+      value: 
+      objectReference: {fileID: 4685120296932104281}
     - target: {fileID: 2875179821275785341, guid: fa3eb1bbe600f3b41bc330bc8b410b0a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 7.71
@@ -3497,6 +3502,17 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 8603257414306407405, guid: 699aef5bce431b945abe8a89d250bc89, type: 3}
   m_PrefabInstance: {fileID: 5235020312526693954}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4685120296932104281 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 694226327771282971, guid: 699aef5bce431b945abe8a89d250bc89, type: 3}
+  m_PrefabInstance: {fileID: 5235020312526693954}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 202ee3a233513de4e97c15ba372a6847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &5678647214530500387 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 461650516439576929, guid: 699aef5bce431b945abe8a89d250bc89, type: 3}

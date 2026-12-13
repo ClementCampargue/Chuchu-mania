@@ -292,6 +292,7 @@ GameObject:
   - component: {fileID: 8452380390855182069}
   - component: {fileID: 3499467263839898409}
   - component: {fileID: 7930489426166460423}
+  - component: {fileID: 8750839330291664223}
   m_Layer: 0
   m_Name: Start_level_screen
   m_TagString: Untagged
@@ -349,6 +350,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!210 &8750839330291664223
+SortingGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715752358457619158}
+  m_Enabled: 1
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 1000
+  m_SortAtRoot: 0
 --- !u!1 &823289345987619175
 GameObject:
   m_ObjectHideFlags: 0

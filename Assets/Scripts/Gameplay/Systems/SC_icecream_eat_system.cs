@@ -67,6 +67,7 @@ public class SC_icecream_eat_system : MonoBehaviour
     private int eaten_cream;
 
     public SC_juiciness eat;
+    public SC_juiciness maxcreams;
     public AudioSource eating_sfx;
 
     public AudioClip music;
@@ -343,7 +344,10 @@ public void CancelEat()
 
         cream.currentTargetPosition = creams_points[creams.Count];
         cream.hasLanded = false;
-
+        if(creams.Count == 9)
+        {
+            maxcreams.PlayJuice();
+        }
         creams.Add(cream);
         currrent_ice_cream = creams.Count;
     }

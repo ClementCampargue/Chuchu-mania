@@ -5,6 +5,7 @@ public class SC_debug : MonoBehaviour
 {
     private SC_icecream_eat_system eat;
     public GameObject fps;
+    public GameObject cream;
     void Start()
     {
         eat = SC_icecream_eat_system.instance;
@@ -51,6 +52,10 @@ public class SC_debug : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.K))
             {
                 SC_player.instance.Die();
+            }
+            if (Input.GetKeyDown(KeyCode.F))
+            {
+                SC_icecream_eat_system.instance.get_cream(cream);
             }
         }
         else

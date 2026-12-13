@@ -72,8 +72,6 @@ public class SC_arrow_fish : MonoBehaviour
             return;
         }
 
-        if (edgeCollider != null)
-            edgeCollider.enabled = false;
 
         RestartPattern();
     }

@@ -1,24 +1,22 @@
 
+
 using System.Collections;
 using UnityEngine;
 
 public class SC_low_health_effect : MonoBehaviour
 {
-    private SpriteRenderer spriteRenderer;
+    private Material mat;
     private Coroutine lowHealthCoroutine;
     private sc_health_system health;
 
     [Header("Low Health Warning")]
-    private Material normalMaterial;
-    public Material lowHealthMaterial;
+    public Color red;
+    public Color white = Color.white;
     public float lowHealthBlinkRate = 0.2f;
 
     private void Awake()
     {
-        spriteRenderer = GetComponent<SpriteRenderer>();
-
-        if (spriteRenderer != null)
-            normalMaterial = spriteRenderer.material;
+        mat = GetComponent<SpriteRenderer>().material;
     }
 
     private void Start()
@@ -29,7 +27,7 @@ public class SC_low_health_effect : MonoBehaviour
 
     private void OnEnable()
     {
-        if (spriteRenderer != null)
+        if (mat != null)
             CheckLowHealth();
     }
 
@@ -52,7 +50,7 @@ public class SC_low_health_effect : MonoBehaviour
         if (health == null)
             health = sc_health_system.instance;
 
-        if (health == null || spriteRenderer == null)
+        if (health == null || mat == null)
             return;
 
         if (health.current_health == 1)
@@ -68,7 +66,7 @@ public class SC_low_health_effect : MonoBehaviour
                 lowHealthCoroutine = null;
             }
 
-            spriteRenderer.material = normalMaterial;
+            mat.SetColor("_Color", white);
         }
     }
 
@@ -78,16 +76,17 @@ public class SC_low_health_effect : MonoBehaviour
 
         while (health != null && health.current_health == 1)
         {
-            spriteRenderer.material = toggle
-                ? normalMaterial
-                : lowHealthMaterial;
+            if (toggle)
+                mat.SetColor("_Color", white);
+            else
+                mat.SetColor("_Color", red);
 
             toggle = !toggle;
 
             yield return new WaitForSeconds(lowHealthBlinkRate);
         }
 
-        spriteRenderer.material = normalMaterial;
+        mat.SetColor("_Color", white);
         lowHealthCoroutine = null;
     }
 }

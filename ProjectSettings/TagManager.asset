@@ -13,6 +13,8 @@ TagManager:
   - Dard
   - Ladder
   - Cage
+  - Goutte
+  - Ground_goutte
   layers:
   - Default
   - TransparentFX
@@ -28,7 +30,7 @@ TagManager:
   - Stun
   - Bounce
   - Full Resolution
-  - 
+  - GroundGoutte
   - 
   - 
   - 
