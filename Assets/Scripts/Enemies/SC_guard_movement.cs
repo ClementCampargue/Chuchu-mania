@@ -5,6 +5,14 @@ using UnityEngine;
 [RequireComponent(typeof(SC_guard_ai))]
 public class SC_guard_movement : MonoBehaviour
 {
+    [Header("Sécurité anti-blocage échelle")]
+    [SerializeField] private float ladderStuckTimeout = 2f;
+    [SerializeField] private float ladderProgressThreshold = 0.015f;
+    [SerializeField] private float ladderRecoveryDistance = 0.08f;
+
+    private float ladderStuckTimer;
+    private Vector3 lastLadderPosition;
+    private bool ladderRecoveryActive;
     public bool hasclone;
     // ============================================================
     // COLLISIONS ENTRE GARDES
@@ -37,8 +45,78 @@ public class SC_guard_movement : MonoBehaviour
     {
         activeGuards.Remove(this);
     }
+    private void RecoverLadderMovement(Vector3 targetPosition)
+    {
+        Vector3 direction = SC_ScreenWarp.NearestImage(
+            transform.position,
+            targetPosition
+        ) - transform.position;
 
-public static bool TryMoveWithGuardCollision(
+        direction.x = Mathf.Clamp(
+            direction.x,
+            -ladderRecoveryDistance,
+            ladderRecoveryDistance
+        );
+
+        direction.y = Mathf.Clamp(
+            direction.y,
+            -ladderRecoveryDistance,
+            ladderRecoveryDistance
+        );
+
+        direction.z = Mathf.Clamp(
+            direction.z,
+            -ladderRecoveryDistance,
+            ladderRecoveryDistance
+        );
+
+        Vector3 recoveryPosition = transform.position + direction;
+
+        // La récupération ne doit pas déclencher de rebond entre gardes.
+        transform.position = recoveryPosition;
+
+        lastLadderPosition = transform.position;
+        ladderStuckTimer = 0f;
+        ladderRecoveryActive = false;
+    }
+    [SerializeField] private bool showLadderDebug = true;
+    private bool CheckLadderStuck(Vector3 targetPosition)
+    {
+        float remainingDistance = SC_ScreenWarp.WrappedDistance(
+            transform.position,
+            targetPosition
+        );
+
+        float previousDistance = SC_ScreenWarp.WrappedDistance(
+            lastLadderPosition,
+            targetPosition
+        );
+
+        // Le garde progresse suffisamment.
+        if (previousDistance - remainingDistance > ladderProgressThreshold)
+        {
+            ladderStuckTimer = 0f;
+            lastLadderPosition = transform.position;
+            return false;
+        }
+
+        ladderStuckTimer += Time.deltaTime;
+
+        if (ladderStuckTimer >= ladderStuckTimeout)
+        {
+            ladderStuckTimer = 0f;
+            ladderRecoveryActive = true;
+
+            if (showLadderDebug)
+                Debug.LogWarning("Garde bloqué sur une échelle : récupération.", this);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    public static bool TryMoveWithGuardCollision(
     SC_guard_movement mover,
     Vector3 destination)
 {
@@ -1223,12 +1301,36 @@ public static bool TryMoveWithGuardCollision(
     {
         Vector3 position = transform.position;
 
-        targetPosition =
-            SC_ScreenWarp.NearestImage(position, targetPosition);
+        targetPosition = SC_ScreenWarp.NearestImage(
+            position,
+            targetPosition
+        );
+
+        // Initialisation de la surveillance.
+        if (ladderStuckTimer == 0f &&
+            !ladderRecoveryActive)
+        {
+            lastLadderPosition = position;
+        }
+
+        // Vérification du blocage.
+        if (!ladderRecoveryActive &&
+            CheckLadderStuck(targetPosition))
+        {
+            return;
+        }
+
+        // Tentative de récupération.
+        if (ladderRecoveryActive)
+        {
+            RecoverLadderMovement(targetPosition);
+            return;
+        }
 
         float horizontalDifference =
             targetPosition.x - position.x;
 
+        // Alignement horizontal.
         if (Mathf.Abs(horizontalDifference) >
             ladderAlignmentTolerance)
         {
@@ -1246,6 +1348,7 @@ public static bool TryMoveWithGuardCollision(
             return;
         }
 
+        // Montée ou descente.
         position.x = targetPosition.x;
 
         position.y = Mathf.MoveTowards(
@@ -1273,7 +1376,9 @@ public static bool TryMoveWithGuardCollision(
     private void ArriveAtCurrentPathNode()
     {
         currentNode = currentPath[pathIndex];
-
+        ladderStuckTimer = 0f;
+        ladderRecoveryActive = false;
+        lastLadderPosition = transform.position;
         pathIndex++;
 
         if (isReturningToBase && currentNode == baseNode)
@@ -1319,7 +1424,9 @@ public static bool TryMoveWithGuardCollision(
     private void FinishPath()
     {
         currentPath.Clear();
-
+        ladderStuckTimer = 0f;
+        ladderRecoveryActive = false;
+        lastLadderPosition = transform.position;
         pathIndex = 0;
 
         isMovingBetweenNodes = false;

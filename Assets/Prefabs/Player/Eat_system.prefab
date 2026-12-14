@@ -226,10 +226,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 276a0cf751390a14ca2a4a2ed1c71cd2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  selectionDelay: 0.08
   score_popup: {fileID: 8478617712824187117, guid: 1caafafa654620f41882bdefc4072d2b, type: 3}
   multiplierText: {fileID: 0}
   progressiveEat: 1
-  eatSpeed: 0.5
+  eatSpeed: 0.1
   isEating: 0
   selectedCreams: []
   creams_points:
@@ -254,6 +255,7 @@ MonoBehaviour:
   minDistanceForSpawn: 2
   isPowerUpActive: 0
   eat: {fileID: 4251476775065246266}
+  maxcreams: {fileID: 0}
   eating_sfx: {fileID: 1275778307263400631}
   music: {fileID: 8300000, guid: d83efc43f00eb5545865017d07e8e960, type: 3}
   caneat: 1

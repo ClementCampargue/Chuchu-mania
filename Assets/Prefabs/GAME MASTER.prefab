@@ -3079,6 +3079,10 @@ PrefabInstance:
       propertyPath: maxcreams
       value: 
       objectReference: {fileID: 4685120296932104281}
+    - target: {fileID: 695785375602268222, guid: fa3eb1bbe600f3b41bc330bc8b410b0a, type: 3}
+      propertyPath: timeBetweenCreams
+      value: 0.15
+      objectReference: {fileID: 0}
     - target: {fileID: 2875179821275785341, guid: fa3eb1bbe600f3b41bc330bc8b410b0a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 7.71

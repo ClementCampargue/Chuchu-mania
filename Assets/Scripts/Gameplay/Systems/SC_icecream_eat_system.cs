@@ -1,3 +1,4 @@
+
 using Discord;
 using System.Collections;
 using System.Collections.Generic;
@@ -8,22 +9,31 @@ using UnityEngine.SceneManagement;
 
 public class SC_icecream_eat_system : MonoBehaviour
 {
+    public float selectionDelay = 0.08f;
     public SC_score_popup score_popup;
+
     [Header("Multiplier UI")]
     public TextMeshPro multiplierText;
     private int multiplier = 0;
 
     [Header("Eat Settings")]
     public bool progressiveEat = false;
-    public float eatSpeed = 0.5f;
+
+    // Vitesse de remplissage de l'estomac
+    public float eatSpeed = 5f;
+
+    // Délai indépendant entre chaque glace mangée
+    public float timeBetweenCreams = 0.1f;
+
     public bool isEating = false;
 
     private bool isSelecting = false;
     private bool forceEatAll = false;
-
-    // Annulation de la consommation
     private bool cancelEatRequested = false;
     private bool isEatingCoroutineRunning = false;
+
+    private Coroutine selectionCoroutine;
+    private Coroutine eatingCoroutine;
 
     public List<SC_icecream_fall> selectedCreams =
         new List<SC_icecream_fall>();
@@ -44,10 +54,12 @@ public class SC_icecream_eat_system : MonoBehaviour
     public Material mat2;
 
     private float displayedFill = 0f;
+    private float targetFill = 0f;
 
     public float stomach_fill_per_cream = 0.2f;
     public float stomach_fill_speed = 5f;
-    public float delayBetweenCreams = 0.1f;
+
+    public float delayBetweenCreams = 0f;
 
     [Header("Spawn")]
     public float minDistanceForSpawn = 2f;
@@ -71,6 +83,7 @@ public class SC_icecream_eat_system : MonoBehaviour
     public AudioSource eating_sfx;
 
     public AudioClip music;
+
     public bool caneat = true;
     public bool canfillup = true;
 
@@ -91,11 +104,16 @@ public class SC_icecream_eat_system : MonoBehaviour
     {
         player = SC_player.instance;
 
-        multiplierText.gameObject.SetActive(false);
+        if (multiplierText != null)
+            multiplierText.gameObject.SetActive(false);
 
         multiplier = 0;
 
-        mat.SetFloat("_Fill_amount", 0f);
+        if (mat != null)
+            mat.SetFloat("_Fill_amount", 0f);
+
+        if (mat2 != null)
+            mat2.SetFloat("_Fill_amount", 0f);
     }
 
     // =========================================================
@@ -104,66 +122,204 @@ public class SC_icecream_eat_system : MonoBehaviour
 
     private void Update()
     {
-        eat_input.action.Enable();
+        if (eat_input == null || eat_input.action == null)
+            return;
 
+        if (!eat_input.action.enabled)
+            eat_input.action.Enable();
 
         if (player == null)
             return;
 
-        if (!player.enabled)
+        // Remplissage indépendant de la consommation
+        if (progressiveEat && displayedFill < targetFill)
+        {
+            displayedFill = Mathf.MoveTowards(
+                displayedFill,
+                targetFill,
+                eatSpeed * Time.deltaTime
+            );
+
+            UpdateFillMaterials();
+
+            CheckPhases();
+            CheckPowerUp();
+
+            if (isPowerUpActive)
+                return;
+        }
+
+        if (!player.enabled || !caneat)
             return;
 
-        if (!caneat)
+        if (isPowerUpActive)
             return;
 
-        // -----------------------------------------------------
+        if (sc_health_system.instance == null)
+            return;
+
+        if (sc_health_system.instance.current_health <= 0)
+        {
+            if (isEating || isSelecting)
+                OnPlayerDeath();
+
+            return;
+        }
+
         // START SELECTION
-        // -----------------------------------------------------
 
         if (eat_input.action.IsPressed() &&
             currrent_ice_cream > 0 &&
-            !isPowerUpActive &&
             player.isGrounded &&
-            sc_health_system.instance.current_health > 0 &&
-            !isEating)
+            !isEating &&
+            !isSelecting)
         {
             if (!player.canMove)
                 return;
 
-            if (!isSelecting)
-            {
-                StartCoroutine(SelectionCoroutine());
-            }
+            selectionCoroutine = StartCoroutine(
+                SelectionCoroutine()
+            );
         }
 
-        // -----------------------------------------------------
-        // RELEASE
-        // -----------------------------------------------------
+        // RELEASE BUTTON
 
         if (!eat_input.action.IsPressed() &&
             isSelecting &&
             player.isGrounded &&
-            sc_health_system.instance.current_health > 0 &&
             !isEating)
         {
             isSelecting = false;
             forceEatAll = true;
 
-            StartCoroutine(EatSelectedCreamsCoroutine());
+            if (selectionCoroutine != null)
+            {
+                StopCoroutine(selectionCoroutine);
+                selectionCoroutine = null;
+            }
+
+            eatingCoroutine = StartCoroutine(
+                EatSelectedCreamsCoroutine()
+            );
         }
 
         CheckPhases();
     }
 
     // =========================================================
+    // SELECTION
+    // =========================================================
+
+    private IEnumerator SelectionCoroutine()
+    {
+        isSelecting = true;
+        cancelEatRequested = false;
+
+        multiplier = 0;
+        selectedCreams.Clear();
+
+        if (multiplierText != null)
+        {
+            multiplierText.gameObject.SetActive(true);
+            UpdateMultiplierUI();
+        }
+
+        int i = creams.Count - 1;
+
+        while (i >= 0 &&
+               eat_input.action.IsPressed() &&
+               !cancelEatRequested)
+        {
+            if (i >= creams.Count)
+            {
+                i--;
+                continue;
+            }
+
+            SC_icecream_fall cream = creams[i];
+
+            if (cream == null)
+            {
+                i--;
+                continue;
+            }
+
+            MakeCreamImmediatelyAvailable(cream);
+
+            cream.Select();
+
+            selectedCreams.Add(cream);
+
+            multiplier++;
+            UpdateMultiplierUI();
+
+            yield return new WaitForSeconds(selectionDelay);
+
+            i--;
+        }
+
+        if (cancelEatRequested)
+        {
+            DeselectSelectedCreams();
+
+            isSelecting = false;
+            forceEatAll = false;
+            cancelEatRequested = false;
+        }
+
+        selectionCoroutine = null;
+    }
+
+    // =========================================================
+    // MAKE CREAM AVAILABLE
+    // =========================================================
+
+    private void MakeCreamImmediatelyAvailable(
+        SC_icecream_fall cream)
+    {
+        if (cream == null ||
+            cream.currentTargetPosition == null)
+            return;
+
+        if (!cream.hasLanded)
+        {
+            cream.transform.position = new Vector3(
+                cream.transform.position.x,
+                cream.currentTargetPosition.position.y,
+                cream.transform.position.z
+            );
+
+            cream.hasLanded = true;
+        }
+    }
+
+    // =========================================================
+    // DESELECT
+    // =========================================================
+
+    private void DeselectSelectedCreams()
+    {
+        foreach (SC_icecream_fall cream in selectedCreams)
+        {
+            if (cream == null)
+                continue;
+
+            cream.Deselect();
+        }
+
+        selectedCreams.Clear();
+
+        multiplier = 0;
+
+        if (multiplierText != null)
+            multiplierText.gameObject.SetActive(false);
+    }
+
+    // =========================================================
     // CANCEL EAT
     // =========================================================
 
-// =========================================================
-// CANCEL EAT
-// =========================================================
-
-public void CancelEat()
+    public void CancelEat()
     {
         if (!isEating && !isSelecting)
             return;
@@ -172,22 +328,15 @@ public void CancelEat()
         forceEatAll = false;
         isSelecting = false;
 
-        // Si on annule pendant la sélection, on désélectionne
-        // les crèmes et on les remet en mouvement.
         if (!isEating)
         {
-            foreach (SC_icecream_fall cream in selectedCreams)
+            if (selectionCoroutine != null)
             {
-                if (cream == null)
-                    continue;
-
-                cream.Deselect();
+                StopCoroutine(selectionCoroutine);
+                selectionCoroutine = null;
             }
 
-            selectedCreams.Clear();
-
-            multiplier = 0;
-            multiplierText.gameObject.SetActive(false);
+            DeselectSelectedCreams();
 
             RealignRemainingCreams();
 
@@ -208,113 +357,15 @@ public void CancelEat()
             if (cream == null)
                 continue;
 
-            // Réattribuer la position cible selon l'ordre actuel.
-            if (i < creams_points.Count)
-            {
-                cream.currentTargetPosition = creams_points[i];
-            }
+            cream.Deselect();
 
-            // Autoriser la crème à retomber.
+            if (i < creams_points.Count)
+                cream.currentTargetPosition = creams_points[i];
+
             cream.hasLanded = false;
         }
 
         currrent_ice_cream = creams.Count;
-    }
-    // =========================================================
-    // PHASES
-    // =========================================================
-
-    private void CheckPhases()
-    {
-        if (!phase3Triggered && displayedFill >= 1)
-        {
-            phase3Triggered = true;
-        }
-        else if (!phase1Triggered && displayedFill >= 0.33f)
-        {
-            phase1Triggered = true;
-            SC_phases.instance.NextPhase();
-        }
-
-        else if (!phase2Triggered && displayedFill >= 0.66f)
-        {
-            phase2Triggered = true;
-            SC_phases.instance.NextPhase();
-        }
-
-     
-    }
-
-    // =========================================================
-    // SELECTION
-    // =========================================================
-
-    private IEnumerator SelectionCoroutine()
-    {
-        isSelecting = true;
-        cancelEatRequested = false;
-
-        multiplier = 0;
-        selectedCreams.Clear();
-
-        multiplierText.gameObject.SetActive(true);
-        UpdateMultiplierUI();
-
-        int i = creams.Count - 1;
-
-        while (i >= 0 &&
-               eat_input.action.IsPressed() &&
-               !cancelEatRequested)
-        {
-            SC_icecream_fall cream = creams[i];
-
-            if (cream == null)
-            {
-                i--;
-                continue;
-            }
-
-            if (!cream.hasLanded)
-            {
-                cream.transform.position = new Vector3(
-                    cream.transform.position.x,
-                    cream.currentTargetPosition.position.y,
-                    cream.transform.position.z
-                );
-
-                cream.hasLanded = true;
-            }
-
-            cream.Select();
-            selectedCreams.Add(cream);
-
-            multiplier++;
-            UpdateMultiplierUI();
-
-            yield return new WaitForSeconds(0.08f);
-
-            i--;
-        }
-
-        // Si l'annulation est arrivée pendant la sélection,
-        // on termine proprement sans lancer la consommation.
-        if (cancelEatRequested && !isEating)
-        {
-            foreach (SC_icecream_fall cream in selectedCreams)
-            {
-                if (cream != null)
-                    cream.Deselect();
-            }
-
-            selectedCreams.Clear();
-
-            multiplier = 0;
-            multiplierText.gameObject.SetActive(false);
-
-            isSelecting = false;
-            forceEatAll = false;
-            cancelEatRequested = false;
-        }
     }
 
     // =========================================================
@@ -323,15 +374,13 @@ public void CancelEat()
 
     public void get_cream(GameObject cream_type)
     {
-        if (player == null)
+        if (player == null || cream_type == null)
             return;
 
         if (Vector3.Distance(
-                player.transform.position,
-                transform.position) < minDistanceForSpawn)
-        {
+            player.transform.position,
+            transform.position) < minDistanceForSpawn)
             return;
-        }
 
         if (creams.Count >= creams_points.Count)
             return;
@@ -342,13 +391,17 @@ public void CancelEat()
             Quaternion.identity
         ).GetComponent<SC_icecream_fall>();
 
+        if (cream == null)
+            return;
+
         cream.currentTargetPosition = creams_points[creams.Count];
         cream.hasLanded = false;
-        if(creams.Count == 9)
-        {
+
+        if (creams.Count == 9 && maxcreams != null)
             maxcreams.PlayJuice();
-        }
+
         creams.Add(cream);
+
         currrent_ice_cream = creams.Count;
     }
 
@@ -358,17 +411,23 @@ public void CancelEat()
 
     public void eat_all()
     {
-        if (isEatingCoroutineRunning)
+        if (isEatingCoroutineRunning ||
+            isEating ||
+            creams.Count == 0)
             return;
 
         cancelEatRequested = false;
 
-        selectedCreams = new List<SC_icecream_fall>(creams);
+        selectedCreams.Clear();
+
+        selectedCreams.AddRange(creams);
 
         multiplier = selectedCreams.Count;
         forceEatAll = true;
 
-        StartCoroutine(EatSelectedCreamsCoroutine());
+        eatingCoroutine = StartCoroutine(
+            EatSelectedCreamsCoroutine()
+        );
     }
 
     // =========================================================
@@ -382,22 +441,22 @@ public void CancelEat()
 
         isEatingCoroutineRunning = true;
 
-        // Si canfillup est désactivé, on refuse de manger
-        // et on désélectionne les crèmes.
-        if (selectedCreams.Count == 10)
+        if (player == null)
         {
-            canfillup = true;
+            isEatingCoroutineRunning = false;
+            yield break;
         }
+
+        if (selectedCreams.Count == 10)
+            canfillup = true;
+
+        // CANNOT FILL UP
 
         if (!canfillup)
         {
             isEating = true;
 
-            for (int i = selectedCreams.Count - 1; i >= 0; i--)
-            {
-                if (selectedCreams[i] != null)
-                    selectedCreams[i].Deselect();
-            }
+            DeselectSelectedCreams();
 
             yield return new WaitForSeconds(1f);
 
@@ -407,11 +466,14 @@ public void CancelEat()
             cancelEatRequested = false;
             isEatingCoroutineRunning = false;
 
-            selectedCreams.Clear();
-            multiplierText.gameObject.SetActive(false);
+            RealignRemainingCreams();
+
+            eatingCoroutine = null;
 
             yield break;
         }
+
+        // START EATING
 
         player.moveInput = Vector2.zero;
 
@@ -419,33 +481,41 @@ public void CancelEat()
 
         eaten_cream = 0;
 
-        multiplierText.gameObject.SetActive(true);
-        UpdateMultiplierUI();
+        // Synchroniser le remplissage avec la valeur actuelle
+        targetFill = displayedFill;
+
+        if (multiplierText != null)
+        {
+            multiplierText.gameObject.SetActive(true);
+            UpdateMultiplierUI();
+        }
 
         isEating = true;
 
-        eating_sfx.Play();
+        if (eating_sfx != null)
+            eating_sfx.Play();
+
         player.anim.SetBool("Eat", true);
 
-        // -----------------------------------------------------
         // EAT EACH CREAM
-        // -----------------------------------------------------
 
         for (int i = selectedCreams.Count - 1; i >= 0; i--)
         {
-            // Arrêt avant de commencer la prochaine crème.
             if (cancelEatRequested)
                 break;
 
             if (player == null)
                 break;
 
-            StartCoroutine(ScaleBack());
-
             SC_icecream_fall cream = selectedCreams[i];
 
             if (cream == null)
                 continue;
+
+            if (!creams.Contains(cream))
+                continue;
+
+            StartCoroutine(ScaleBack());
 
             eaten_cream++;
 
@@ -455,108 +525,79 @@ public void CancelEat()
 
             SC_combo_system.Instance.AddToCombo(cream.type);
 
-            // La crème est considérée comme mangée à partir d'ici.
+            // EAT CURRENT CREAM
+
             cream.Eat();
 
             creams.Remove(cream);
 
             currrent_ice_cream = creams.Count;
 
-            // -------------------------------------------------
+            // REALIGN
+
+            RealignRemainingCreams();
+
             // STOMACH FILL
-            // -------------------------------------------------
+            // Ne bloque jamais la consommation.
 
             if (canfillup)
             {
-                float targetFill =
-                    displayedFill + stomach_fill_per_cream;
+                targetFill = Mathf.Clamp01(
+                    targetFill + stomach_fill_per_cream
+                );
 
-                if (progressiveEat)
-                {
-                    while (displayedFill < targetFill - 0.001f)
-                    {
-                        // Annulation pendant le remplissage :
-                        // on conserve le remplissage déjà effectué.
-                        if (cancelEatRequested)
-                            break;
-
-                        displayedFill = Mathf.MoveTowards(
-                            displayedFill,
-                            targetFill,
-                            eatSpeed * Time.deltaTime
-                        );
-
-                        mat.SetFloat(
-                            "_Fill_amount",
-                            displayedFill
-                        );
-
-                        mat2.SetFloat(
-                            "_Fill_amount",
-                            displayedFill
-                        );
-
-                        CheckPhases();
-                        CheckPowerUp();
-
-                        yield return null;
-                    }
-                }
-
-                // Si l'annulation a été demandée pendant le
-                // remplissage progressif, on ne complète pas
-                // artificiellement le remplissage de cette crème.
-                if (!cancelEatRequested)
+                if (!progressiveEat)
                 {
                     displayedFill = targetFill;
-
-                    mat.SetFloat(
-                        "_Fill_amount",
-                        displayedFill
-                    );
-                    mat2.SetFloat(
-                        "_Fill_amount",
-                        displayedFill
-                    );
+                    UpdateFillMaterials();
                 }
             }
 
             CheckPhases();
             CheckPowerUp();
 
-            // La crème traitée est terminée.
-            // On s'arrête avant la suivante si nécessaire.
-            if (cancelEatRequested)
-                break;
-
-            yield return new WaitForSeconds(delayBetweenCreams);
+            if (isPowerUpActive)
+                yield break;
 
             if (cancelEatRequested)
                 break;
+
+            // DELAY BETWEEN CREAMS
+            // Seul ce paramètre contrôle le délai.
+            // Le remplissage de l'estomac ne bloque pas ici.
+
+            if (i > 0 && timeBetweenCreams > 0f)
+            {
+                yield return new WaitForSeconds(
+                    timeBetweenCreams
+                );
+            }
+            else
+            {
+                yield return null;
+            }
         }
 
-        // -----------------------------------------------------
-        // CLEANUP DES CRÈMES NON MANGÉES
-        // -----------------------------------------------------
+        // CLEANUP
 
         foreach (SC_icecream_fall cream in selectedCreams)
         {
-            if (cream != null && creams.Contains(cream))
+            if (cream == null)
+                continue;
+
+            if (creams.Contains(cream))
             {
                 cream.Deselect();
                 cream.transform.localScale = Vector3.one;
             }
         }
 
-        RealignRemainingCreams(); currrent_ice_cream = creams.Count;
+        RealignRemainingCreams();
 
-        // -----------------------------------------------------
-        // FIN DE CONSOMMATION
-        // -----------------------------------------------------
+        // FINISH
 
         FinishEating();
 
-        // Enregistrer uniquement la progression réellement mangée.
         if (eaten_cream > 0 &&
             SceneManager.GetActiveScene().name != "TUTO")
         {
@@ -572,6 +613,8 @@ public void CancelEat()
         isSelecting = false;
         cancelEatRequested = false;
         isEatingCoroutineRunning = false;
+
+        eatingCoroutine = null;
     }
 
     // =========================================================
@@ -586,9 +629,11 @@ public void CancelEat()
             player.moveInput = Vector2.zero;
         }
 
-        multiplierText.gameObject.SetActive(false);
+        if (multiplierText != null)
+            multiplierText.gameObject.SetActive(false);
 
-        eating_sfx.Stop();
+        if (eating_sfx != null)
+            eating_sfx.Stop();
 
         calculate_score();
 
@@ -596,7 +641,46 @@ public void CancelEat()
     }
 
     // =========================================================
-    // POWERUP
+    // FILL MATERIALS
+    // =========================================================
+
+    private void UpdateFillMaterials()
+    {
+        if (mat != null)
+            mat.SetFloat("_Fill_amount", displayedFill);
+
+        if (mat2 != null)
+            mat2.SetFloat("_Fill_amount", displayedFill);
+    }
+
+    // =========================================================
+    // PHASES
+    // =========================================================
+
+    private void CheckPhases()
+    {
+        if (!phase1Triggered && displayedFill >= 0.33f)
+        {
+            phase1Triggered = true;
+
+            SC_phases.instance.NextPhase();
+        }
+
+        if (!phase2Triggered && displayedFill >= 0.66f)
+        {
+            phase2Triggered = true;
+
+            SC_phases.instance.NextPhase();
+        }
+
+        if (!phase3Triggered && displayedFill >= 1f)
+        {
+            phase3Triggered = true;
+        }
+    }
+
+    // =========================================================
+    // POWER UP
     // =========================================================
 
     private void CheckPowerUp()
@@ -607,32 +691,32 @@ public void CancelEat()
         }
     }
 
-
     public void ActivatePowerUpInstant()
     {
         if (isPowerUpActive)
             return;
 
-        // Empêcher toute nouvelle consommation.
+        int creamsAlreadyEaten =
+            (isEating || isEatingCoroutineRunning)
+            ? eaten_cream
+            : 0;
+
         isPowerUpActive = true;
 
-        // Interrompre la consommation en cours.
         cancelEatRequested = true;
 
-        // Arrêter la sélection.
         isSelecting = false;
         forceEatAll = false;
 
-        // Arrêter les coroutines de consommation et de sélection.
-        StopCoroutine(nameof(EatSelectedCreamsCoroutine));
-        StopCoroutine(nameof(SelectionCoroutine));
+        StopAllCoroutines();
 
-        // Réinitialiser les états de consommation.
+        selectionCoroutine = null;
+        eatingCoroutine = null;
+
         isEating = false;
         isEatingCoroutineRunning = false;
         cancelEatRequested = false;
 
-        // Arrêter les effets de consommation.
         if (player != null)
         {
             player.anim.SetBool("Eat", false);
@@ -642,36 +726,103 @@ public void CancelEat()
         if (eating_sfx != null)
             eating_sfx.Stop();
 
-        // Remplir complètement l'estomac.
         displayedFill = 1f;
+        targetFill = 1f;
 
-        mat.SetFloat("_Fill_amount", 1f);
-        mat2.SetFloat("_Fill_amount", 1f);
+        UpdateFillMaterials();
 
         CheckPhases();
 
-        // Manger tout le stock restant.
-        EatAllCreamsInstant();
+        EatAllCreamsInstant(creamsAlreadyEaten);
 
-        // Activer la transformation.
         SC_music_manager.instance.update_music(music);
 
         player.powerup();
     }
+
+    // =========================================================
+    // EAT ALL INSTANT
+    // =========================================================
+
+    private void EatAllCreamsInstant(
+        int creamsAlreadyEaten = 0)
+    {
+        eaten_cream = creamsAlreadyEaten + creams.Count;
+
+        if (creams.Count == 0)
+        {
+            if (eaten_cream > 0)
+                calculate_score();
+
+            eaten_cream = 0;
+            multiplier = 0;
+
+            if (multiplierText != null)
+                multiplierText.gameObject.SetActive(false);
+
+            return;
+        }
+
+        SC_combo_system.Instance.ResetCombo();
+
+        foreach (SC_icecream_fall cream in creams)
+        {
+            if (cream == null)
+                continue;
+
+            SC_combo_system.Instance.AddToCombo(cream.type);
+
+            cream.Eat();
+        }
+
+        creams.Clear();
+        selectedCreams.Clear();
+
+        currrent_ice_cream = 0;
+
+        if (canfillup)
+        {
+            displayedFill = 1f;
+            targetFill = 1f;
+            UpdateFillMaterials();
+        }
+
+        CheckPhases();
+
+        calculate_score();
+
+        if (eaten_cream > 0 &&
+            SceneManager.GetActiveScene().name != "TUTO")
+        {
+            SC_SaveManager.instance.AddAchievementProgress(
+                AchievementType.eat100cream,
+                eaten_cream
+            );
+        }
+
+        eaten_cream = 0;
+        multiplier = 0;
+
+        if (multiplierText != null)
+            multiplierText.gameObject.SetActive(false);
+    }
+
     // =========================================================
     // UI
     // =========================================================
 
     private void UpdateMultiplierUI()
     {
-        multiplierText.text = "x" + multiplier.ToString();
+        if (multiplierText != null)
+            multiplierText.text = "x" + multiplier;
     }
 
     private IEnumerator ScaleBack()
     {
         yield return new WaitForSeconds(0.1f);
 
-        multiplierText.transform.localScale = Vector3.one;
+        if (multiplierText != null)
+            multiplierText.transform.localScale = Vector3.one;
     }
 
     // =========================================================
@@ -680,7 +831,6 @@ public void CancelEat()
 
     public void take_damage()
     {
-        // Une prise de dégâts interrompt la consommation.
         CancelEat();
 
         if (creams.Count == 0)
@@ -706,8 +856,65 @@ public void CancelEat()
 
             creams.Remove(cream);
         }
+    }
 
-        currrent_ice_cream = creams.Count;
+    // =========================================================
+    // PLAYER DEATH
+    // =========================================================
+
+    public void OnPlayerDeath()
+    {
+        StopAllCoroutines();
+
+        selectionCoroutine = null;
+        eatingCoroutine = null;
+
+        cancelEatRequested = false;
+        isEatingCoroutineRunning = false;
+        isSelecting = false;
+        forceEatAll = false;
+        isEating = false;
+
+        if (player != null)
+        {
+            player.anim.SetBool("Eat", false);
+            player.moveInput = Vector2.zero;
+        }
+
+        if (eating_sfx != null)
+            eating_sfx.Stop();
+
+        if (multiplierText != null)
+            multiplierText.gameObject.SetActive(false);
+
+        foreach (SC_icecream_fall cream in creams)
+        {
+            if (cream == null)
+                continue;
+
+            cream.Deselect();
+            cream.BounceAndBlink();
+        }
+
+        creams.Clear();
+        selectedCreams.Clear();
+
+        currrent_ice_cream = 0;
+        multiplier = 0;
+        eaten_cream = 0;
+
+        Debug.Log(
+            "PLAYER DEATH : toutes les glaces sont éjectées."
+        );
+    }
+
+    // =========================================================
+    // COMPATIBILITY
+    // =========================================================
+
+    public void destroy_all_cream()
+    {
+        OnPlayerDeath();
     }
 
     // =========================================================
@@ -735,15 +942,27 @@ public void CancelEat()
             " | Score : " +
             score
         );
-      SC_score_popup  score_popup_ = Instantiate(score_popup,player.transform.position + Vector3.up/2,Quaternion.identity);
-        if (eaten_cream == 10) 
-        {
-            score_popup_.display_text(true, score, eaten_cream);
-        }
-        else
-        {
-            score_popup_.display_text(false, score, eaten_cream);
 
+        if (score_popup != null && player != null)
+        {
+            SC_score_popup score_popup_ = Instantiate(
+                score_popup,
+                player.transform.position + Vector3.up / 2,
+                Quaternion.identity
+            );
+
+            if (eaten_cream == 10)
+                score_popup_.display_text(
+                    true,
+                    score,
+                    eaten_cream
+                );
+            else
+                score_popup_.display_text(
+                    false,
+                    score,
+                    eaten_cream
+                );
         }
     }
 
@@ -757,21 +976,44 @@ public void CancelEat()
         displayedFill += 0.25f;
 
         displayedFill = Mathf.Clamp01(displayedFill);
+        targetFill = displayedFill;
 
-        mat.SetFloat(
-            "_Fill_amount",
-            displayedFill
-        );
-
-        mat2.SetFloat(
-            "_Fill_amount",
-            displayedFill
-        );
+        UpdateFillMaterials();
 
         CheckPhases();
 
         Debug.Log(
             "DEBUG: Stomach filled to " +
+            displayedFill
+        );
+    }
+
+    public void DebugEat5Creams()
+    {
+        int creamCount = 5;
+
+        if (!canfillup)
+        {
+            Debug.Log("DEBUG: Cannot fill stomach.");
+            return;
+        }
+
+        targetFill = Mathf.Clamp01(
+            targetFill +
+            stomach_fill_per_cream * creamCount
+        );
+
+        if (!progressiveEat)
+        {
+            displayedFill = targetFill;
+            UpdateFillMaterials();
+        }
+
+        CheckPhases();
+        CheckPowerUp();
+
+        Debug.Log(
+            "DEBUG: 5 creams eaten. Stomach fill: " +
             displayedFill
         );
     }
@@ -783,6 +1025,9 @@ public void CancelEat()
     public void ResetSystem()
     {
         StopAllCoroutines();
+
+        selectionCoroutine = null;
+        eatingCoroutine = null;
 
         foreach (SC_icecream_fall cream in creams)
         {
@@ -809,26 +1054,22 @@ public void CancelEat()
 
         phase1Triggered = false;
         phase2Triggered = false;
+        phase3Triggered = false;
 
         displayedFill = 0f;
+        targetFill = 0f;
 
-        mat.SetFloat(
-            "_Fill_amount",
-            0f
-        );
+        UpdateFillMaterials();
 
-        mat2.SetFloat(
-            "_Fill_amount",
-            0f
-        );
+        if (multiplierText != null)
+        {
+            multiplierText.text = "x0";
+            multiplierText.gameObject.SetActive(false);
+            multiplierText.transform.localScale = Vector3.one;
+        }
 
-        multiplierText.text = "x0";
-
-        multiplierText.gameObject.SetActive(false);
-
-        multiplierText.transform.localScale = Vector3.one;
-
-        eating_sfx.Stop();
+        if (eating_sfx != null)
+            eating_sfx.Stop();
 
         if (player != null)
         {
@@ -843,15 +1084,11 @@ public void CancelEat()
 
     public void SpawnMaxIceCreams(GameObject cream_type)
     {
-        Debug.Log("spawned;");
-
         if (cream_type == null)
             return;
 
         while (creams.Count < creams_points.Count)
         {
-            int previousCount = creams.Count;
-
             SC_icecream_fall cream = Instantiate(
                 cream_type,
                 creams_points[creams_points.Count - 1].position,
@@ -861,121 +1098,14 @@ public void CancelEat()
             if (cream == null)
                 break;
 
-            cream.currentTargetPosition = creams_points[creams.Count];
+            cream.currentTargetPosition =
+                creams_points[creams.Count];
+
             cream.hasLanded = false;
 
             creams.Add(cream);
 
             currrent_ice_cream = creams.Count;
-
-            if (creams.Count == previousCount)
-                break;
         }
-    }
-
-public void destroy_all_cream()
-    {
-        // Annuler toute consommation ou sélection en cours.
-        StopAllCoroutines();
-
-        cancelEatRequested = false;
-        isEatingCoroutineRunning = false;
-        isSelecting = false;
-        forceEatAll = false;
-        isEating = false;
-
-        // Arrêter l'animation et le son.
-        if (player != null)
-        {
-            player.anim.SetBool("Eat", false);
-            player.moveInput = Vector2.zero;
-        }
-
-        if (eating_sfx != null)
-            eating_sfx.Stop();
-
-        if (multiplierText != null)
-            multiplierText.gameObject.SetActive(false);
-
-        // Détruire toutes les crèmes restantes.
-        foreach (SC_icecream_fall cream in creams)
-        {
-            if (cream == null)
-                continue;
-
-            // Même comportement visuel que lors d'une consommation.
-            cream.Eat();
-        }
-
-        // Vider les listes et remettre les compteurs à zéro.
-        creams.Clear();
-        selectedCreams.Clear();
-
-        currrent_ice_cream = 0;
-        multiplier = 0;
-        eaten_cream = 0;
-    }
-
-    private void EatAllCreamsInstant()
-    {
-        if (creams.Count == 0)
-            return;
-
-        // Le nombre de glaces restantes à manger.
-        eaten_cream = creams.Count;
-
-        SC_combo_system.Instance.ResetCombo();
-
-        foreach (SC_icecream_fall cream in creams)
-        {
-            if (cream == null)
-                continue;
-
-            SC_combo_system.Instance.AddToCombo(cream.type);
-            cream.Eat();
-        }
-
-        creams.Clear();
-        selectedCreams.Clear();
-
-        currrent_ice_cream = 0;
-
-        if (canfillup)
-        {
-            displayedFill = 1f;
-            mat.SetFloat("_Fill_amount", 1f);
-            mat2.SetFloat("_Fill_amount", 1f);
-        }
-
-        CheckPhases();
-
-        calculate_score();
-
-        eaten_cream = 0;
-        multiplier = 0;
-
-        if (multiplierText != null)
-            multiplierText.gameObject.SetActive(false);
-    }
-    public void DebugEat5Creams()
-    {
-        int creamCount = 5;
-
-        if (!canfillup)
-        {
-            Debug.Log("DEBUG: Cannot fill stomach.");
-            return;
-        }
-
-        displayedFill += stomach_fill_per_cream * creamCount;
-        displayedFill = Mathf.Clamp01(displayedFill);
-
-        mat.SetFloat("_Fill_amount", displayedFill);
-        mat2.SetFloat("_Fill_amount", displayedFill);
-
-        CheckPhases();
-        CheckPowerUp();
-
-        Debug.Log("DEBUG: 5 creams eaten. Stomach fill: " + displayedFill);
     }
 }

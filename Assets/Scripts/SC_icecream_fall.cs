@@ -25,8 +25,8 @@ public class SC_icecream_fall : MonoBehaviour
     {
         if (!hasLanded && currentTargetPosition != null)
         {
-            velocity.y -= gravity * Time.deltaTime;
-            transform.position += velocity * Time.deltaTime;
+            velocity.y -= gravity * Time.unscaledDeltaTime;
+            transform.position += velocity * Time.unscaledDeltaTime;
 
             if (transform.position.y <= currentTargetPosition.position.y)
             {
@@ -89,10 +89,10 @@ public class SC_icecream_fall : MonoBehaviour
 
         while (elapsed < blinkDuration)
         {
-            velocity.y -= gravity * Time.deltaTime;
-            transform.position += velocity * Time.deltaTime;
+            velocity.y -= gravity * Time.unscaledDeltaTime;
+            transform.position += velocity * Time.unscaledDeltaTime;
 
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             visible = (elapsed % blinkInterval) < (blinkInterval / 2);
             spriteRenderer.enabled = visible;
 
