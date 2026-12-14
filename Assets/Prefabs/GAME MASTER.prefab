@@ -3971,7 +3971,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2655784499452763992, guid: 84769b7f5fd09df48b870d7ae06c2fcd, type: 3}
       propertyPath: m_CullingMask.m_Bits
-      value: 8191
+      value: 40959
       objectReference: {fileID: 0}
     - target: {fileID: 2744248652469630910, guid: 84769b7f5fd09df48b870d7ae06c2fcd, type: 3}
       propertyPath: m_LocalPosition.x

@@ -42399,6 +42399,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d27d89f514c5be14194f1166b5887679, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  enableForgivingLanding: 1
+  forgivingLandingDistance: 1.71
+  forgivingLandingHorizontalMargin: 0.25
+  forgivingLandingPredictionTime: 0.15
+  forgivingLandingMaxSnapSpeed: 12
+  movingPlatformLayer:
+    serializedVersion: 2
+    m_Bits: 32768
   hud_: {fileID: 0}
   cosmic_mode: {fileID: 4940170936916769476}
   isOnLadder: 0

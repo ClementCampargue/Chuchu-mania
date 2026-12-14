@@ -503,87 +503,189 @@ public class SC_player : MonoBehaviour
 
     private bool CheckGroundReliable()
     {
-        if (groundCheckBottom == null)
+        if (collider == null || rb == null)
             return false;
 
-        float width = groundCheckRadius * 2f;
-        float bottomY = groundCheckBottom.position.y;
-        float centerX = groundCheckBottom.position.x;
+        Bounds bounds = collider.bounds;
 
-        if (collider != null)
-        {
-            Bounds bounds = collider.bounds;
+        // Direction de la gravité.
+        // Gravité normale : -1
+        // Gravité inversée : +1
+        float gravityDirection = rb.gravityScale >= 0f ? -1f : 1f;
 
-            width = bounds.size.x * groundCheckWidthMultiplier;
-            centerX = bounds.center.x;
+        float footY = gravityDirection < 0f
+            ? bounds.min.y
+            : bounds.max.y;
 
-            // Supporte également la gravité inversée.
-            bottomY = rb.gravityScale >= 0f
-                ? bounds.min.y
-                : bounds.max.y;
-        }
-
-        width = Mathf.Max(width, 0.05f);
-
-        float direction = rb.gravityScale >= 0f ? -1f : 1f;
-
-        Vector2 boxCenter = new Vector2(
-            centerX,
-            bottomY + direction * groundCheckYOffset
+        float width = Mathf.Max(
+            bounds.size.x * groundCheckWidthMultiplier,
+            0.05f
         );
 
-        Vector2 boxSize = new Vector2(
-            width,
-            Mathf.Max(groundCheckHeight, 0.02f)
+        float height = Mathf.Max(groundCheckHeight, 0.02f);
+
+        float castDistance = Mathf.Max(
+            groundRaycastDistance,
+            groundCheckYOffset + height
         );
 
-        // Première vérification : zone couvrant les pieds.
-        Collider2D ground = Physics2D.OverlapBox(
-            boxCenter,
-            boxSize,
+        Vector2 checkSize = new Vector2(width, height);
+
+        Vector2 overlapCenter = new Vector2(
+            bounds.center.x,
+            footY + gravityDirection * groundCheckYOffset
+        );
+
+        // 1. Détection des sols classiques.
+        // On exclut volontairement les plateformes traversables :
+        // elles doivent être validées par un contact avec leur face.
+        Collider2D[] overlaps = Physics2D.OverlapBoxAll(
+            overlapCenter,
+            checkSize,
             0f,
             groundLayer
         );
 
-        if (ground != null && ground != collider)
-            return true;
+        foreach (Collider2D hit in overlaps)
+        {
+            if (hit == null || hit == collider || hit.isTrigger)
+                continue;
 
-        // Deuxième vérification : raycasts répartis sous
-        // le collider, notamment près des deux extrémités.
-        float halfWidth = width * 0.5f;
-        float inset = Mathf.Min(
-            groundRaycastSideInset,
-            halfWidth * 0.5f
+            int hitMask = 1 << hit.gameObject.layer;
+
+            bool isPlatform = (platformLayer.value & hitMask) != 0;
+
+            if (!isPlatform)
+                return true;
+        }
+
+        // 2. BoxCast sous les pieds.
+        // Il permet de détecter les surfaces même au bord.
+        Vector2 castOrigin = new Vector2(
+            bounds.center.x,
+            footY - gravityDirection * 0.01f
         );
 
-        float leftX = centerX - halfWidth + inset;
-        float rightX = centerX + halfWidth - inset;
-
-        float rayDistance = Mathf.Max(
-            groundRaycastDistance,
-            groundCheckYOffset + groundCheckHeight
+        Vector2 castDirection = new Vector2(
+            0f,
+            gravityDirection
         );
 
-        Vector2 originCenter = new Vector2(centerX, bottomY);
-        Vector2 originLeft = new Vector2(leftX, bottomY);
-        Vector2 originRight = new Vector2(rightX, bottomY);
+        Vector2 castSize = new Vector2(
+            width,
+            0.04f
+        );
 
-        Vector2 rayDirection = rb.gravityScale >= 0f
-            ? Vector2.down
-            : Vector2.up;
+        RaycastHit2D[] hits = Physics2D.BoxCastAll(
+            castOrigin,
+            castSize,
+            0f,
+            castDirection,
+            castDistance,
+            groundLayer
+        );
 
-        if (HasGroundRay(originCenter, rayDirection, rayDistance))
-            return true;
-
-        if (HasGroundRay(originLeft, rayDirection, rayDistance))
-            return true;
-
-        if (HasGroundRay(originRight, rayDirection, rayDistance))
-            return true;
+        foreach (RaycastHit2D hit in hits)
+        {
+            if (IsValidGroundHit(hit, footY, gravityDirection, castDistance))
+                return true;
+        }
 
         return false;
     }
 
+
+    private bool IsValidGroundHit(
+        RaycastHit2D hit,
+        float footY,
+        float gravityDirection,
+        float castDistance)
+    {
+        Collider2D hitCollider = hit.collider;
+
+        if (hitCollider == null ||
+            hitCollider == collider ||
+            hitCollider.isTrigger)
+        {
+            return false;
+        }
+
+        // La surface doit faire face au joueur.
+        // Cela élimine les collisions latérales et les dessous.
+        float normalDirection = hit.normal.y * -gravityDirection;
+
+        if (normalDirection < 0.65f)
+            return false;
+
+        int hitMask = 1 << hitCollider.gameObject.layer;
+
+        bool isPlatform = (platformLayer.value & hitMask) != 0;
+
+        // Sol classique : la normale suffit.
+        if (!isPlatform)
+            return true;
+
+        // Plateforme traversable :
+        // on accepte uniquement sa face supérieure
+        // (ou inférieure en gravité inversée).
+        float platformSurfaceY = gravityDirection < 0f
+            ? hitCollider.bounds.max.y
+            : hitCollider.bounds.min.y;
+
+        // Tolérance limitée pour éviter les faux contacts.
+        float tolerance = 0.04f;
+
+        if (gravityDirection < 0f)
+        {
+            // Gravité normale : les pieds doivent être au-dessus
+            // de la face supérieure de la plateforme.
+            if (footY < platformSurfaceY - tolerance)
+                return false;
+        }
+        else
+        {
+            // Gravité inversée : la tête doit être sous
+            // la face inférieure de la plateforme.
+            if (footY > platformSurfaceY + tolerance)
+                return false;
+        }
+
+        return true;
+    }
+    private bool IsValidGroundCollider(
+    Collider2D hit,
+    Bounds playerBounds,
+    float gravityDirection)
+    {
+        if (hit == null || hit == collider)
+            return false;
+
+        if (hit.isTrigger)
+            return false;
+
+        // Les plateformes traversables nécessitent un contrôle particulier.
+        int hitLayerMask = 1 << hit.gameObject.layer;
+        bool isOneWayPlatform = (platformLayer.value & hitLayerMask) != 0;
+
+        if (isOneWayPlatform)
+        {
+            // Gravité normale : le joueur doit être au-dessus
+            // de la plateforme pour pouvoir atterrir dessus.
+            if (gravityDirection < 0f)
+            {
+                if (playerBounds.center.y <= hit.bounds.center.y)
+                    return false;
+            }
+            // Gravité inversée : le joueur doit être en dessous.
+            else
+            {
+                if (playerBounds.center.y >= hit.bounds.center.y)
+                    return false;
+            }
+        }
+
+        return true;
+    }
     private bool HasGroundRay(
         Vector2 origin,
         Vector2 direction,

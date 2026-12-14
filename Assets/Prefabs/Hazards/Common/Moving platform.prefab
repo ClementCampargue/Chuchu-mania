@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2653008843604132619}
   - component: {fileID: 1938376685111525577}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Moving platform
-  m_TagString: Untagged
+  m_TagString: Ground
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -51,6 +51,7 @@ MonoBehaviour:
   radius: 2
   speed: 2
   resolution: 0.05
+  lineRotation: 0
   showGizmos: 1
   gizmosColor: {r: 0, g: 1, b: 1, a: 1}
   damage: {fileID: 0}
